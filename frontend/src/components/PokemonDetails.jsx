@@ -5,7 +5,7 @@ import PokemonImage from './PokemonImage.jsx'
 import { STATS, formatId, getTotal, getTypeColor } from '../utils.js'
 import '../css/PokemonDetails.css'
 
-function PokemonDetails({ pokemon, isFavorite, onToggleFavorite, onClose, trainers }) {
+function PokemonDetails({ pokemon, isFavorite, onToggleFavorite, onClose, trainers, onEdit }) {
   const color = getTypeColor(pokemon)
   const total = getTotal(pokemon.stats)
 
@@ -85,6 +85,12 @@ function PokemonDetails({ pokemon, isFavorite, onToggleFavorite, onClose, traine
           >
             {isFavorite ? '★ Remover dos favoritos' : '☆ Adicionar aos favoritos'}
           </button>
+
+          <div className="modal-actions">
+            <button className="action-btn" onClick={() => onEdit(pokemon)}>
+              ✏️ Editar
+            </button>
+          </div>
         </div>
       </div>
     </div>

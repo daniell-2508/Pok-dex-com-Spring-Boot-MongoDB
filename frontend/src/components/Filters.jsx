@@ -14,6 +14,7 @@ function Filters({
   onToggleOnlyFavorites,
   favoritesCount,
   onRandom,
+  onNew,
 }) {
   return (
     <div className="filters">
@@ -68,9 +69,14 @@ function Filters({
         <button className="action-btn random" onClick={onRandom}>
           🎲 Aleatório
         </button>
+
+        <button className="action-btn active" onClick={onNew}>
+          ➕ Novo Pokémon
+        </button>
       </div>
     </div>
   )
 }
 
 export default Filters
+

@@ -5,8 +5,9 @@ import Filters from './components/Filters.jsx'
 import PokemonList from './components/PokemonList.jsx'
 import PokemonDetails from './components/PokemonDetails.jsx'
 import TrainerList from './components/TrainerList.jsx'
+import PokemonForm from './components/PokemonForm.jsx'
 import { getTotal } from './utils.js'
-import { getPokemons, getTypes, getTrainers } from './services/api.js'
+import { getPokemons, getTypes, getTrainers, createPokemon, updatePokemon } from './services/api.js'
 import './css/App.css'
 
 // Lê um valor salvo no navegador (ou devolve o valor padrão)
@@ -36,6 +37,10 @@ function App() {
   const [trainers, setTrainers] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
+
+  // Formulário de cadastro/edição (editingPokemon = null no cadastro)
+  const [formOpen, setFormOpen] = useState(false)
+  const [editingPokemon, setEditingPokemon] = useState(null)
 
   // Busca Pokémon, tipos e treinadores na API
   async function loadData() {
@@ -138,6 +143,37 @@ function App() {
     setSelectedPokemon(pokemons[index])
   }
 
+  function openNewForm() {
+    setEditingPokemon(null)
+    setFormOpen(true)
+  }
+
+  // Fecha os detalhes e abre o formulário já preenchido
+  function openEditForm(pokemon) {
+    setSelectedPokemon(null)
+    setEditingPokemon(pokemon)
+    setFormOpen(true)
+  }
+
+  function closeForm() {
+    setFormOpen(false)
+    setEditingPokemon(null)
+  }
+
+  // Envia para a API, recarrega a lista do MongoDB e mostra o Pokémon salvo.
+  // Se a API recusar (400/409), o erro sobe para o formulário mostrar.
+  async function savePokemon(formData) {
+    let saved
+    if (editingPokemon) {
+      saved = await updatePokemon(editingPokemon.id, formData)
+    } else {
+      saved = await createPokemon(formData)
+    }
+    await loadData()
+    closeForm()
+    setSelectedPokemon(saved)
+  }
+
   function clearFilters() {
     setSearch('')
     setSelectedType('all')
@@ -185,6 +221,7 @@ function App() {
                 onToggleOnlyFavorites={() => setOnlyFavorites(!onlyFavorites)}
                 favoritesCount={favorites.length}
                 onRandom={pickRandom}
+                onNew={openNewForm}
               />
             </section>
 
@@ -222,6 +259,16 @@ function App() {
           onToggleFavorite={toggleFavorite}
           onClose={() => setSelectedPokemon(null)}
           trainers={trainers}
+          onEdit={openEditForm}
+        />
+      )}
+
+      {formOpen && (
+        <PokemonForm
+          pokemon={editingPokemon}
+          types={types}
+          onSave={savePokemon}
+          onClose={closeForm}
         />
       )}
     </div>
