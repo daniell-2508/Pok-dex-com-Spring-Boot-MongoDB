@@ -1,11 +1,12 @@
-import { useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import TypeBadge from './TypeBadge.jsx'
 import StatBar from './StatBar.jsx'
 import PokemonImage from './PokemonImage.jsx'
 import { STATS, formatId, getTotal, getTypeColor } from '../utils.js'
 import '../css/PokemonDetails.css'
 
-function PokemonDetails({ pokemon, isFavorite, onToggleFavorite, onClose, trainers, onEdit }) {
+function PokemonDetails({ pokemon, isFavorite, onToggleFavorite, onClose, trainers, onEdit, onDelete }) {
+  const [deleteError, setDeleteError] = useState('')
   const color = getTypeColor(pokemon)
   const total = getTotal(pokemon.stats)
 
@@ -27,6 +28,15 @@ function PokemonDetails({ pokemon, isFavorite, onToggleFavorite, onClose, traine
       document.body.style.overflow = ''
     }
   }, [onClose])
+
+  async function handleDelete() {
+    setDeleteError('')
+    try {
+      await onDelete(pokemon)
+    } catch (err) {
+      setDeleteError(err.message || 'Não foi possível excluir o Pokémon.')
+    }
+  }
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -90,7 +100,16 @@ function PokemonDetails({ pokemon, isFavorite, onToggleFavorite, onClose, traine
             <button className="action-btn" onClick={() => onEdit(pokemon)}>
               ✏️ Editar
             </button>
+            <button className="action-btn danger" onClick={handleDelete}>
+              🗑️ Excluir
+            </button>
           </div>
+
+          {deleteError && (
+            <p className="modal-error" role="alert">
+              {deleteError}
+            </p>
+          )}
         </div>
       </div>
     </div>

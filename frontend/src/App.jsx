@@ -7,7 +7,7 @@ import PokemonDetails from './components/PokemonDetails.jsx'
 import TrainerList from './components/TrainerList.jsx'
 import PokemonForm from './components/PokemonForm.jsx'
 import { getTotal } from './utils.js'
-import { getPokemons, getTypes, getTrainers, createPokemon, updatePokemon } from './services/api.js'
+import { getPokemons, getTypes, getTrainers, createPokemon, updatePokemon, deletePokemon } from './services/api.js'
 import './css/App.css'
 
 // Lê um valor salvo no navegador (ou devolve o valor padrão)
@@ -174,6 +174,17 @@ function App() {
     setSelectedPokemon(saved)
   }
 
+  // Pede confirmação, exclui na API, tira dos favoritos e recarrega Pokémon e treinadores
+  async function removePokemon(pokemon) {
+    if (!window.confirm('Excluir ' + pokemon.name + '? Essa ação não pode ser desfeita.')) {
+      return
+    }
+    await deletePokemon(pokemon.id)
+    setFavorites((current) => current.filter((favId) => favId !== pokemon.id))
+    setSelectedPokemon(null)
+    await loadData()
+  }
+
   function clearFilters() {
     setSearch('')
     setSelectedType('all')
@@ -260,6 +271,7 @@ function App() {
           onClose={() => setSelectedPokemon(null)}
           trainers={trainers}
           onEdit={openEditForm}
+          onDelete={removePokemon}
         />
       )}
 

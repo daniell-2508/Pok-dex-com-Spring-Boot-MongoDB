@@ -146,3 +146,17 @@
 .modal-actions .action-btn {
   flex: 1;
 }
+
+.action-btn.danger {
+  color: var(--accent);
+}
+
+.action-btn.danger:hover {
+  background: var(--accent-soft);
+}
+
+.modal-error {
+  margin: 0.8rem 0 0;
+  color: var(--accent);
+  font-weight: 500;
+}
