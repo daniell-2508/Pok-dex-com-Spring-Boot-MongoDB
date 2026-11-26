@@ -1,0 +1,34 @@
+### Lista todos
+GET http://localhost:8080/api/pokemons
+
+### Busca pelo ID
+GET http://localhost:8080/api/pokemons/25
+
+### Cadastra
+POST http://localhost:8080/api/pokemons
+Content-Type: application/json
+
+{
+  "name": "Pikachu Shiny",
+  "stats": { "hp": 40, "attack": 60, "defense": 35, "specialAttack": 55, "specialDefense": 45, "speed": 95 },
+  "types": [ { "id": 5 } ]
+}
+
+### Atualiza
+PUT http://localhost:8080/api/pokemons/152
+Content-Type: application/json
+
+{
+  "name": "Pikachu Shiny",
+  "stats": { "hp": 50, "attack": 70, "defense": 40, "specialAttack": 60, "specialDefense": 50, "speed": 100 },
+  "types": [ { "id": 5 }, { "id": 10 } ]
+}
+
+### Remove
+DELETE http://localhost:8080/api/pokemons/152
+
+### Tipos
+GET http://localhost:8080/api/types
+
+### Treinadores
+GET http://localhost:8080/api/trainers

@@ -1,2 +1,8 @@
 node_modules
 dist
+
+# Backend (Spring Boot)
+target/
+.env
+*.iml
+.idea/
