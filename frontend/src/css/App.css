@@ -42,3 +42,16 @@
   font-size: 0.85rem;
   border-top: 1px solid var(--border);
 }
+
+/* Carregando / erro ao falar com a API */
+.status-message {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+}
+
+.status-message.error p {
+  color: var(--accent);
+  margin: 0 0 1rem;
+}

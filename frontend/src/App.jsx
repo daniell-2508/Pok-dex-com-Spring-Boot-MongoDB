@@ -1,5 +1,4 @@
 import { useState, useEffect, useMemo } from 'react'
-import data from './data/pokedex-data.json'
 import Header from './components/Header.jsx'
 import SearchBar from './components/SearchBar.jsx'
 import Filters from './components/Filters.jsx'
@@ -7,6 +6,7 @@ import PokemonList from './components/PokemonList.jsx'
 import PokemonDetails from './components/PokemonDetails.jsx'
 import TrainerList from './components/TrainerList.jsx'
 import { getTotal } from './utils.js'
+import { getPokemons, getTypes, getTrainers } from './services/api.js'
 import './css/App.css'
 
 // Lê um valor salvo no navegador (ou devolve o valor padrão)
@@ -30,7 +30,43 @@ function App() {
   const [theme, setTheme] = useState(() => loadSaved('pokedex-theme', 'dark'))
   const [selectedPokemon, setSelectedPokemon] = useState(null)
 
+  // Dados vindos da API (Spring Boot + MongoDB)
+  const [pokemons, setPokemons] = useState([])
+  const [types, setTypes] = useState([])
+  const [trainers, setTrainers] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+
+  // Busca Pokémon, tipos e treinadores na API
+  async function loadData() {
+    try {
+      const [pokemonData, typeData, trainerData] = await Promise.all([
+        getPokemons(),
+        getTypes(),
+        getTrainers(),
+      ])
+      setPokemons(pokemonData)
+      setTypes(typeData)
+      setTrainers(trainerData)
+      setLoadError('')
+    } catch {
+      setLoadError('Não foi possível conectar à API. O backend está rodando?')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  function retryLoad() {
+    setLoading(true)
+    loadData()
+  }
+
   // ----- Efeitos -----
+  // Carrega os dados da API ao abrir a página
+  useEffect(() => {
+    loadData()
+  }, [])
+
   // Salva os favoritos sempre que mudarem
   useEffect(() => {
     localStorage.setItem('pokedex-favorites', JSON.stringify(favorites))
@@ -43,18 +79,18 @@ function App() {
   }, [theme])
 
   // ----- Estados derivados -----
-  // Só os tipos que realmente aparecem em algum Pokémon do JSON
+  // Só os tipos que realmente aparecem em algum Pokémon cadastrado
   const availableTypes = useMemo(() => {
-    return data.types.filter((type) =>
-      data.pokemon.some((p) => p.types.some((t) => t.name === type.name))
+    return types.filter((type) =>
+      pokemons.some((p) => p.types.some((t) => t.name === type.name))
     )
-  }, [])
+  }, [types, pokemons])
 
   // Lista final: pesquisa + filtro de tipo + favoritos + ordenação
   const visiblePokemon = useMemo(() => {
     const term = search.trim().toLowerCase()
 
-    const filtered = data.pokemon.filter((p) => {
+    const filtered = pokemons.filter((p) => {
       const matchesSearch =
         term === '' ||
         p.name.toLowerCase().includes(term) ||
@@ -83,7 +119,7 @@ function App() {
     })
 
     return sorted
-  }, [search, selectedType, sortBy, sortDesc, onlyFavorites, favorites])
+  }, [pokemons, search, selectedType, sortBy, sortDesc, onlyFavorites, favorites])
 
   // ----- Eventos -----
   function toggleFavorite(id) {
@@ -95,8 +131,11 @@ function App() {
   }
 
   function pickRandom() {
-    const index = Math.floor(Math.random() * data.pokemon.length)
-    setSelectedPokemon(data.pokemon[index])
+    if (pokemons.length === 0) {
+      return
+    }
+    const index = Math.floor(Math.random() * pokemons.length)
+    setSelectedPokemon(pokemons[index])
   }
 
   function clearFilters() {
@@ -119,7 +158,18 @@ function App() {
       />
 
       <main className="app-main">
-        {page === 'pokedex' && (
+        {loading && <p className="status-message">Carregando...</p>}
+
+        {!loading && loadError && (
+          <div className="status-message error">
+            <p>{loadError}</p>
+            <button className="action-btn" onClick={retryLoad}>
+              Tentar de novo
+            </button>
+          </div>
+        )}
+
+        {!loading && !loadError && page === 'pokedex' && (
           <>
             <section className="toolbar">
               <SearchBar value={search} onChange={setSearch} />
@@ -139,7 +189,7 @@ function App() {
             </section>
 
             <p className="result-count">
-              {visiblePokemon.length} de {data.pokemon.length} Pokémon
+              {visiblePokemon.length} de {pokemons.length} Pokémon
             </p>
 
             <PokemonList
@@ -152,17 +202,17 @@ function App() {
           </>
         )}
 
-        {page === 'trainers' && (
+        {!loading && !loadError && page === 'trainers' && (
           <TrainerList
-            trainers={data.trainers}
-            allPokemon={data.pokemon}
+            trainers={trainers}
+            allPokemon={pokemons}
             onSelectPokemon={setSelectedPokemon}
           />
         )}
       </main>
 
       <footer className="app-footer">
-        Atividade 03 · Pokédex com React + Vite · Imagens: PokéAPI
+        Atividade 04 · Pokédex com React + Spring Boot + MongoDB · Imagens: PokéAPI
       </footer>
 
       {selectedPokemon && (
@@ -171,7 +221,7 @@ function App() {
           isFavorite={favorites.includes(selectedPokemon.id)}
           onToggleFavorite={toggleFavorite}
           onClose={() => setSelectedPokemon(null)}
-          trainers={data.trainers}
+          trainers={trainers}
         />
       )}
     </div>
